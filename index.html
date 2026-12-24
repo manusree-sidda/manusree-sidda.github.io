@@ -124,9 +124,9 @@ details{margin-top:24px}summary{cursor:pointer;font-size:15px;color:var(--blue);
 
 <article class="cs" id="ai" data-node="check" data-t="AI summaries">
 <p class="tag">Research · Texas A&amp;M · In progress</p><h3>AI summaries that get checked before anyone reads them</h3>
-<p>Clinicians can’t act on a summary they can’t trust. I’m building an LLM pipeline in Python that summarizes pediatric cardiac records, checks every summary against the source data, and falls back to a safe template when a check fails.</p>
+<p>Clinicians can’t act on a summary they can’t trust. I’m building an LLM pipeline in Python that summarizes synthetic pediatric cardiac records and checks each summary against the source data, flagging possible errors for a person to review.</p>
 <div class="demo"><h4>Try it: can a wrong summary get through?</h4><p>This is a made-up example that shows the logic. It isn’t patient data.</p><div class="tabs" id="run"><button type="button" data-k="0" aria-pressed="false">Send a correct draft</button><button type="button" data-k="1" aria-pressed="false">Send a wrong draft</button></div>
-<div class="flow" id="flow"><div><b>1. Feature engine</b>Pulls structured patient features.</div><div><b>2. RAG retrieval</b>Finds supporting evidence.</div><div><b>3. LLM draft</b>Writes the summary.</div><div class="k"><b>4. Rule-based verifier</b>Checks the draft against source data.</div><div><b>5. Template fallback</b>Uses a safe template if a check fails.</div></div><div class="log" id="log" aria-live="polite"><p><span>Record says</span>Procedure time: 90 minutes</p></div></div>
+<div class="flow" id="flow"><div><b>1. Feature engine</b>Pulls structured patient features.</div><div><b>2. LLM draft</b>Writes the summary.</div><div class="k"><b>3. Rule-based verifier</b>Checks the draft against source data and flags possible errors.</div></div><div class="log" id="log" aria-live="polite"><p><span>Record says</span>Procedure time: 90 minutes</p></div></div>
 </article>
 
 <article class="cs" id="dashboards" data-node="step" data-t="Risk dashboards">
@@ -150,7 +150,7 @@ details{margin-top:24px}summary{cursor:pointer;font-size:15px;color:var(--blue);
 
 <section id="skills" data-node="step" data-t="Skills">
 <p class="tag">Skills</p><h2>What I work with</h2>
-<div class="sk"><p><b>Operations</b>Time studies, process flow mapping, SOPs and work instructions, Lean (value stream mapping, 5S, Kaizen, SMED), cost modeling, Simio, AMPL, Minitab</p><p><b>Data</b>SQL (PostgreSQL), Python (Pandas, NumPy), Excel (Pivot Tables, VBA, Macros), Power BI, Tableau, R</p><p><b>AI and software</b>LLM pipelines, RAG, Hugging Face, C++, Java, Git</p><p><b>Certifications and awards</b>Lean Six Sigma Yellow Belt, AWS AI Practitioner: Foundational training badge, Distinguished Student Award, ISEN Department Scholarship</p></div>
+<div class="sk"><p><b>Operations</b>Time studies, process flow mapping, SOPs and work instructions, Lean (value stream mapping, 5S, Kaizen, SMED), cost modeling, Simio, AMPL, Minitab</p><p><b>Data</b>SQL (PostgreSQL), Python (Pandas, NumPy), Excel (Pivot Tables, VBA, Macros), Power BI, Tableau, R</p><p><b>AI and software</b>LLM pipelines, prompt design, Hugging Face, C++, Java, Git</p><p><b>Certifications and awards</b>Lean Six Sigma Yellow Belt, AWS AI Practitioner: Foundational training badge, Distinguished Student Award, ISEN Department Scholarship</p></div>
 </section>
 
 <section id="about" data-node="step" data-t="About me">
@@ -202,8 +202,7 @@ pick('run',function(bad){
 timers.forEach(clearTimeout);timers=[];var f=$('flow'),n=all('div',f),log=$('log');f.className='flow run';n.forEach(function(x){x.classList.remove('at','bad')});
 log.innerHTML='<p><span>Record says</span>Procedure time: 90 minutes</p>';
 function line(a,b,c){var p=document.createElement('p'),s=document.createElement('span'),d=document.createElement('b');d.style.fontWeight=400;s.textContent=a;d.textContent=b;if(c)d.className=c;p.appendChild(s);p.appendChild(d);log.appendChild(p)}
-var steps=[function(){n[0].classList.add('at')},function(){n[1].classList.add('at')},function(){n[2].classList.add('at');line('Draft says','The procedure took 90 '+(bad?'hours.':'minutes.'))},function(){n[3].classList.add('at');if(bad){n[3].classList.add('bad');line('Check','Doesn\u2019t match the record. Draft blocked.','bad')}else{line('Check','Matches the record.','ok');line('Reader sees','The procedure took 90 minutes.')}}];
-if(bad)steps.push(function(){n[4].classList.add('at');line('Reader sees','Procedure time: 90 minutes (safe template)','ok')});
+var steps=[function(){n[0].classList.add('at')},function(){n[1].classList.add('at');line('Draft says','The procedure took '+(bad?'60':'90')+' minutes.')},function(){n[2].classList.add('at');if(bad){n[2].classList.add('bad');line('Check','60 isn\u2019t in the record.','bad');line('Result','Flagged for a person to review.')}else{line('Check','Matches the record.','ok');line('Reader sees','The procedure took 90 minutes.')}}];
 steps.forEach(function(s,i){if(calm)s();else timers.push(setTimeout(s,i*650))})});
 /* reveal */
 if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.3});all('.reveal').forEach(function(x){io.observe(x)})}else all('.reveal').forEach(function(x){x.classList.add('in')});
